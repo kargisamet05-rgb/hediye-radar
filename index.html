@@ -75,6 +75,50 @@ Bağlantıyı Kes
 let connected = false;
 
 async function connectLive(){
+
+const username = document.getElementById("username").value.trim().replace(/^@/, "");
+
+if(!username){
+alert("TikTok kullanıcı adını gir!");
+return;
+}
+
+const status = document.getElementById("status");
+
+// Sekmeyi hemen aç
+const liveWindow = window.open("about:blank", "_blank");
+
+status.textContent = "Bağlanıyor...";
+
+try{
+
+const response = await fetch("/api/connect",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({username})
+});
+
+const data = await response.json();
+
+if(!response.ok) throw new Error(data.error);
+
+connected = true;
+
+status.textContent = "🟢 @" + username + " yayını açılıyor...";
+
+liveWindow.location.href =
+"https://www.tiktok.com/@" + encodeURIComponent(username) + "/live";
+
+loadData();
+
+}catch(error){
+
+if(liveWindow) liveWindow.close();
+
+status.textContent = "🔴 " + error.message;
+
+}
+}
 const username =
 document.getElementById("username").value.trim();
 
@@ -98,8 +142,18 @@ const data = await response.json();
 if(!response.ok) throw new Error(data.error);
 
 connected = true;
-status.textContent = "🟢 @" + username + " yayınına bağlandı!";
+
+status.textContent =
+"🟢 @" + username + " yayını açılıyor...";
+
 loadData();
+
+window.open(
+"https://www.tiktok.com/@" +
+encodeURIComponent(username.replace(/^@/, "")) +
+"/live",
+"_blank"
+);
 
 }catch(error){
 status.textContent = "🔴 " + error.message;
