@@ -81,29 +81,36 @@ margin:0;
 
 <div class="card">
 
-<div class="gift">🎁</div>
-<h2>Hediye Takip</h2>
+<h2>🎥 TikTok Canlı Yayın</h2>
 
-<input id="name" placeholder="Hediye adı">
+<input
+id="username"
+placeholder="TikTok kullanıcı adı"
+>
 
-<input id="coin" type="number"
-placeholder="Coin miktarı" min="1">
+<button onclick="connectLive()">
+🔴 Canlı Yayına Bağlan
+</button>
 
-<button onclick="addGift()">🎁 Hediye Ekle</button>
+<p id="status">Bağlantı bekleniyor...</p>
 
 <div class="stats">
+
 <h3>🪙 Toplam Coin</h3>
 <h2 id="total">0</h2>
 
-<h3>🏆 En Değerli Hediye</h3>
+<h3>🏆 En Çok Coin Atan</h3>
 <p id="best">Henüz hediye yok</p>
+
 </div>
 
-<h3>Hediyeler</h3>
+<h3>🎁 Gelen Hediyeler</h3>
 <div id="list"></div>
 
-</div>
+<h3>👑 En Çok Gönderenler</h3>
+<div id="senders"></div>
 
+</div>
 <script>
 
 let gifts=JSON.parse(
