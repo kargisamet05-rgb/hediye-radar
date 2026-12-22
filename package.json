@@ -3,6 +3,7 @@
   "name": "hediye-radar",
   "version": "1.0.0",
   "description": "Hediye Radar sunucusu",
+  "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
