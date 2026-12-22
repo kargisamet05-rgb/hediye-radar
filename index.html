@@ -76,6 +76,22 @@ let connected = false;
 
 async function connectLive(){
 
+const username = document.getElementById("username")
+.value.trim().replace(/^@/, "");
+
+if(!username){
+alert("Kullanıcı adı gir!");
+return;
+}
+
+const liveUrl = "https://www.tiktok.com/@" +
+encodeURIComponent(username) + "/live";
+
+// TikTok'u hemen aç
+window.location.href = liveUrl;
+
+}
+
 const username = document.getElementById("username").value.trim().replace(/^@/, "");
 
 if(!username){
