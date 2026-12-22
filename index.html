@@ -1,0 +1,45 @@
+HTML
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hediye Radar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center;padding:25px}
+h1{color:#ffca28;font-size:32px}
+.card{background:#202d43;padding:22px;border-radius:18px;margin-top:25px}
+input,button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;font-size:16px}
+button{background:#ffca28;color:#111;font-weight:bold}
+.gift{font-size:55px;margin:15px}
+</style>
+</head>
+<body>
+<h1>🎁 HEDİYE RADAR</h1>
+<p>TikTok canlı yayın hediye takip uygulaması</p>
+
+<div class="card">
+<div class="gift">🎁</div>
+<h2>Hediye Takip</h2>
+<input id="name" placeholder="Hediye adı">
+<input id="coin" type="number" placeholder="Coin miktarı">
+<button onclick="addGift()">Hediye Ekle</button>
+<h3>Hediyeler</h3>
+<div id="list"></div>
+</div>
+
+<script>
+function addGift(){
+let name=document.getElementById("name").value;
+let coin=document.getElementById("coin").value;
+if(!name||!coin){alert("Bilgileri doldur!");return;}
+let item=document.createElement("p");
+item.textContent="🎁 "+name+" - "+coin+" Coin";
+document.getElementById("list").appendChild(item);
+document.getElementById("name").value="";
+document.getElementById("coin").value="";
+}
+</script>
+</body>
+</html>
