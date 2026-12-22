@@ -94,7 +94,7 @@ app.post("/api/connect", async (req, res) => {
       username
     });
 
-  } catch (error) {
+  } catch (error) { console.error("TIKTOK HATASI:", error);
     liveData.connected = false;
 
     res.status(500).json({
