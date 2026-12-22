@@ -1,211 +1,192 @@
 
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hediye Radar</title>
-
 <style>
 *{box-sizing:border-box}
-
 body{
-margin:0;
-background:#101827;
-color:white;
-font-family:Arial;
-text-align:center;
-padding:25px;
+margin:0;background:#101827;color:white;
+font-family:Arial;text-align:center;padding:25px
 }
-
 h1{color:#ffca28;font-size:32px}
-
 .card{
-background:#202d43;
-padding:22px;
-border-radius:22px;
-margin-top:25px;
+background:#202d43;padding:22px;
+border-radius:22px;margin-top:25px
 }
-
 input,button{
-width:100%;
-padding:15px;
-margin-top:12px;
-border:0;
-border-radius:12px;
-font-size:16px;
+width:100%;padding:15px;margin-top:12px;
+border:0;border-radius:12px;font-size:16px
 }
-
-button{
-background:#ffca28;
-color:#111;
-font-weight:bold;
-cursor:pointer;
-}
-
-.gift{font-size:60px;margin:15px}
-
+button{background:#ffca28;color:#111;font-weight:bold}
+.disconnect{background:#e53935;color:white}
 .stats{
-background:#101827;
-padding:15px;
-border-radius:15px;
-margin-top:20px;
+background:#101827;padding:15px;
+border-radius:15px;margin-top:20px
 }
-
 .item{
-background:#34445d;
-padding:12px;
-border-radius:12px;
-margin-top:12px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-gap:8px;
+background:#34445d;padding:12px;
+border-radius:12px;margin-top:12px;
+display:flex;justify-content:space-between;
+align-items:center;gap:8px;overflow-wrap:anywhere
 }
-
-.delete{
-background:#e53935;
-color:white;
-width:auto;
-margin:0;
-}
-
+#status{padding:10px}
 </style>
 </head>
-
 <body>
 
 <h1>🎁 HEDİYE RADAR</h1>
 <p>TikTok canlı yayın hediye takip uygulaması</p>
 
 <div class="card">
-
 <h2>🎥 TikTok Canlı Yayın</h2>
 
-<input
-id="username"
-placeholder="TikTok kullanıcı adı"
->
+<input id="username"
+placeholder="TikTok kullanıcı adı">
 
 <button onclick="connectLive()">
 🔴 Canlı Yayına Bağlan
 </button>
 
+<button class="disconnect" onclick="disconnectLive()">
+Bağlantıyı Kes
+</button>
+
 <p id="status">Bağlantı bekleniyor...</p>
 
 <div class="stats">
-
 <h3>🪙 Toplam Coin</h3>
 <h2 id="total">0</h2>
 
 <h3>🏆 En Çok Coin Atan</h3>
 <p id="best">Henüz hediye yok</p>
-
 </div>
 
 <h3>🎁 Gelen Hediyeler</h3>
-<div id="list"></div>
+<div id="list">Henüz hediye yok</div>
 
 <h3>👑 En Çok Gönderenler</h3>
-<div id="senders"></div>
-
+<div id="senders">Henüz gönderen yok</div>
 </div>
+
 <script>
+let connected = false;
 
-let gifts=JSON.parse(
-localStorage.getItem("hediyeler")||"[]"
-);
+async function connectLive(){
+const username =
+document.getElementById("username").value.trim();
 
-function save(){
-localStorage.setItem(
-"hediyeler",
-JSON.stringify(gifts)
-);
-}
-
-function addGift(){
-
-let name=document.getElementById("name").value.trim();
-let coin=Number(document.getElementById("coin").value);
-
-if(!name||!Number.isInteger(coin)||coin<=0){
-alert("Hediye adı ve geçerli coin gir!");
+if(!username){
+alert("TikTok kullanıcı adını gir!");
 return;
 }
 
-gifts.push({
-id:Date.now(),
-name:name,
-coin:coin
+const status = document.getElementById("status");
+status.textContent = "Bağlanıyor...";
+
+try{
+const response = await fetch("/api/connect",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({username})
 });
 
-save();
-render();
+const data = await response.json();
 
-document.getElementById("name").value="";
-document.getElementById("coin").value="";
+if(!response.ok) throw new Error(data.error);
+
+connected = true;
+status.textContent = "🟢 @" + username + " yayınına bağlandı!";
+loadData();
+
+}catch(error){
+status.textContent = "🔴 " + error.message;
+}
 }
 
-function deleteGift(id){
-
-gifts=gifts.filter(g=>g.id!==id);
-
-save();
-render();
-
+async function disconnectLive(){
+try{
+await fetch("/api/disconnect",{method:"POST"});
+connected = false;
+document.getElementById("status").textContent =
+"Bağlantı kesildi.";
+}catch(error){
+document.getElementById("status").textContent =
+"Bağlantı kesilemedi.";
+}
 }
 
-function render(){
+async function loadData(){
+try{
+const response = await fetch("/api/live-data");
+const data = await response.json();
 
-let list=document.getElementById("list");
-list.innerHTML="";
+connected = data.connected;
 
-let total=0;
+document.getElementById("total").textContent =
+data.totalCoin.toLocaleString("tr-TR");
 
-gifts.forEach(g=>{
+if(data.connected){
+document.getElementById("status").textContent =
+"🟢 @" + data.username + " canlı takip ediliyor!";
+}
 
-total+=g.coin;
+const list = document.getElementById("list");
+list.innerHTML = "";
 
-let item=document.createElement("div");
-item.className="item";
+if(!data.gifts.length){
+list.textContent = "Henüz hediye yok";
+}
 
-let info=document.createElement("span");
-info.textContent="🎁 "+g.name+" - "+g.coin+" Coin";
+data.gifts.forEach(g=>{
+const item = document.createElement("div");
+item.className = "item";
 
-let btn=document.createElement("button");
-btn.className="delete";
-btn.textContent="Sil";
-btn.onclick=()=>deleteGift(g.id);
+const info = document.createElement("span");
+info.textContent =
+"🎁 @" + g.user + " - " + g.name +
+" - " + g.coin + " Coin";
 
 item.appendChild(info);
-item.appendChild(btn);
 list.appendChild(item);
-
 });
 
-document.getElementById("total").textContent=total;
+const senders = Object.entries(data.senders || {})
+.sort((a,b)=>b[1]-a[1]);
 
-if(gifts.length){
+const senderList = document.getElementById("senders");
+senderList.innerHTML = "";
 
-let best=gifts.reduce((a,b)=>
-a.coin>=b.coin?a:b
-);
+if(senders.length){
+document.getElementById("best").textContent =
+"@" + senders[0][0] + " - " +
+senders[0][1] + " Coin";
 
-document.getElementById("best").textContent=
-best.name+" - "+best.coin+" Coin";
+senders.forEach((s,index)=>{
+const item = document.createElement("div");
+item.className = "item";
+item.textContent =
+(index+1) + ". @" + s[0] +
+" — " + s[1] + " Coin";
 
+senderList.appendChild(item);
+});
 }else{
-
-document.getElementById("best").textContent=
+document.getElementById("best").textContent =
 "Henüz hediye yok";
-
+senderList.textContent = "Henüz gönderen yok";
 }
 
+}catch(error){
+console.log(error);
+}
 }
 
-render();
-
+setInterval(loadData,1500);
+loadData();
 </script>
+
 </body>
 </html>
