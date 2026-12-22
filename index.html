@@ -1,45 +1,204 @@
 HTML
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hediye Radar</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center;padding:25px}
+
+body{
+margin:0;
+background:#101827;
+color:white;
+font-family:Arial;
+text-align:center;
+padding:25px;
+}
+
 h1{color:#ffca28;font-size:32px}
-.card{background:#202d43;padding:22px;border-radius:18px;margin-top:25px}
-input,button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:10px;font-size:16px}
-button{background:#ffca28;color:#111;font-weight:bold}
-.gift{font-size:55px;margin:15px}
+
+.card{
+background:#202d43;
+padding:22px;
+border-radius:22px;
+margin-top:25px;
+}
+
+input,button{
+width:100%;
+padding:15px;
+margin-top:12px;
+border:0;
+border-radius:12px;
+font-size:16px;
+}
+
+button{
+background:#ffca28;
+color:#111;
+font-weight:bold;
+cursor:pointer;
+}
+
+.gift{font-size:60px;margin:15px}
+
+.stats{
+background:#101827;
+padding:15px;
+border-radius:15px;
+margin-top:20px;
+}
+
+.item{
+background:#34445d;
+padding:12px;
+border-radius:12px;
+margin-top:12px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:8px;
+}
+
+.delete{
+background:#e53935;
+color:white;
+width:auto;
+margin:0;
+}
+
 </style>
 </head>
+
 <body>
+
 <h1>🎁 HEDİYE RADAR</h1>
 <p>TikTok canlı yayın hediye takip uygulaması</p>
 
 <div class="card">
+
 <div class="gift">🎁</div>
 <h2>Hediye Takip</h2>
+
 <input id="name" placeholder="Hediye adı">
-<input id="coin" type="number" placeholder="Coin miktarı">
-<button onclick="addGift()">Hediye Ekle</button>
+
+<input id="coin" type="number"
+placeholder="Coin miktarı" min="1">
+
+<button onclick="addGift()">🎁 Hediye Ekle</button>
+
+<div class="stats">
+<h3>🪙 Toplam Coin</h3>
+<h2 id="total">0</h2>
+
+<h3>🏆 En Değerli Hediye</h3>
+<p id="best">Henüz hediye yok</p>
+</div>
+
 <h3>Hediyeler</h3>
 <div id="list"></div>
+
 </div>
 
 <script>
+
+let gifts=JSON.parse(
+localStorage.getItem("hediyeler")||"[]"
+);
+
+function save(){
+localStorage.setItem(
+"hediyeler",
+JSON.stringify(gifts)
+);
+}
+
 function addGift(){
-let name=document.getElementById("name").value;
-let coin=document.getElementById("coin").value;
-if(!name||!coin){alert("Bilgileri doldur!");return;}
-let item=document.createElement("p");
-item.textContent="🎁 "+name+" - "+coin+" Coin";
-document.getElementById("list").appendChild(item);
+
+let name=document.getElementById("name").value.trim();
+let coin=Number(document.getElementById("coin").value);
+
+if(!name||!Number.isInteger(coin)||coin<=0){
+alert("Hediye adı ve geçerli coin gir!");
+return;
+}
+
+gifts.push({
+id:Date.now(),
+name:name,
+coin:coin
+});
+
+save();
+render();
+
 document.getElementById("name").value="";
 document.getElementById("coin").value="";
 }
+
+function deleteGift(id){
+
+gifts=gifts.filter(g=>g.id!==id);
+
+save();
+render();
+
+}
+
+function render(){
+
+let list=document.getElementById("list");
+list.innerHTML="";
+
+let total=0;
+
+gifts.forEach(g=>{
+
+total+=g.coin;
+
+let item=document.createElement("div");
+item.className="item";
+
+let info=document.createElement("span");
+info.textContent="🎁 "+g.name+" - "+g.coin+" Coin";
+
+let btn=document.createElement("button");
+btn.className="delete";
+btn.textContent="Sil";
+btn.onclick=()=>deleteGift(g.id);
+
+item.appendChild(info);
+item.appendChild(btn);
+list.appendChild(item);
+
+});
+
+document.getElementById("total").textContent=total;
+
+if(gifts.length){
+
+let best=gifts.reduce((a,b)=>
+a.coin>=b.coin?a:b
+);
+
+document.getElementById("best").textContent=
+best.name+" - "+best.coin+" Coin";
+
+}else{
+
+document.getElementById("best").textContent=
+"Henüz hediye yok";
+
+}
+
+}
+
+render();
+
 </script>
 </body>
 </html>
